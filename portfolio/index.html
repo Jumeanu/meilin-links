@@ -8,7 +8,7 @@
 <meta name="robots" content="noai, noimageai">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Silkscreen&family=Mitr:wght@300;400;600&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@900&text=美琳作品集焙浴一二" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@900&text=美琳作品集焙浴帳一二三" rel="stylesheet">
 <style>
 /* Same lounge as the links page: warm near-black, neon trims, Bungee labels + Mitr.
    LAYOUT: header, then one large card per work (screenshot, story, highlights, stack, links). */
@@ -30,7 +30,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #e8b04a;outline-offset:2p
 .hd p{margin:10px auto 0;max-width:46ch;color:var(--soft)}
 @keyframes fl{0%,90%,94%,100%{opacity:1}92%{opacity:.45}}
 .work{margin-top:40px;border-radius:8px;background:var(--bg);border:1.5px solid var(--ln);box-shadow:0 0 0 1px rgba(0,0,0,.4),0 0 28px -10px var(--ln);overflow:hidden}
-.c{--ln:#e0915e;--fg:#ffe6cf;--tint:#2b1a10}.t{--ln:#5fd3c4;--fg:#d6f4ef;--tint:#0e2629}
+.c{--ln:#e0915e;--fg:#ffe6cf;--tint:#2b1a10}.b{--ln:#8fb4ff;--fg:#e2ebff;--tint:#121b30}.t{--ln:#5fd3c4;--fg:#d6f4ef;--tint:#0e2629}
 .shots{display:grid;gap:2px;background:var(--ln)}
 .shots img{display:block;width:100%;height:auto;aspect-ratio:1200/750;object-fit:cover;background:#000}
 .shots.three{grid-template-columns:1fr 1fr}.shots.three img:first-child{grid-column:1/-1}
@@ -107,6 +107,26 @@ button:focus-visible,a:focus-visible{outline:2px solid #e8b04a;outline-offset:2p
     </div>
   </article>
 
+  <article class="work b" aria-labelledby="w3">
+    <div class="shots three">
+      <img src="img/billing-match.jpg" width="1200" height="750" alt="" loading="lazy" data-i18n-alt="a5">
+      <img src="img/billing-dynamics.jpg" width="1200" height="750" alt="" loading="lazy" data-i18n-alt="a6">
+      <img src="img/billing-staff.jpg" width="1200" height="750" alt="" loading="lazy" data-i18n-alt="a7">
+    </div>
+    <div class="body">
+      <div class="no">03 · 2026</div>
+      <h2 id="w3"><i lang="zh-Hant">帳</i>BILLING NOTE CHECK</h2>
+      <p class="kind" data-i18n="k3">ระบบตรวจใบวางบิลเทียบข้อมูล ERP · เครื่องมือที่ใช้ในงานจริง</p>
+      <p class="desc" data-i18n="d3"></p>
+      <ul class="hl" data-i18n-list="h3"></ul>
+      <div class="stack"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>SheetJS</span><span>AI OCR</span><span>Realtime DB</span></div>
+      <div class="acts">
+        <a class="act main" href="../billing-note-check/" target="_blank" rel="noopener"><span data-i18n="open">เปิดเดโม</span> <span aria-hidden="true">→</span></a>
+      </div>
+      <p class="note" data-i18n="n3"></p>
+    </div>
+  </article>
+
   <p class="foot">© 2026 MEILIN · <span data-i18n="foot">ห้ามคัดลอกหรือนำไปใช้โดยไม่ได้รับอนุญาต</span></p>
 </div>
 
@@ -137,6 +157,19 @@ const I18N = {
     a2: 'Hearth: หน้าเลือกเบเกอรี่ 9 ชนิด',
     a3: 'Hearth: หน้าสรุปการผลิตของคนอบ',
     a4: 'Puifai Pet Spa: หน้าแรกพร้อมตัวละครน้องหมาน้องแมวพิกเซล',
+    k3: 'ระบบตรวจใบวางบิลเทียบข้อมูล ERP · เครื่องมือที่ใช้ในงานจริง',
+    d3: 'ทำขึ้นจากปัญหาจริงในแผนก: ใบวางบิลจาก Vendor เป็นกระดาษ ต้องไล่เทียบกับข้อมูลใน Microsoft Dynamics ทีละใบเพื่อหาบิลที่ยังไม่ได้ลงระบบ ระบบนี้ให้พนักงานถ่ายรูปใบปะหน้าจากมือถือ AI อ่านเลข Invoice วันที่ และยอดเงินให้ แล้วเทียบกับไฟล์ที่ Export จาก Dynamics ทันที',
+    h3: [
+      'สองหน้าจอในระบบเดียว: พนักงานใช้มือถือสแกน ส่วน Admin ใช้คอมดูภาพรวมและแก้ไข',
+      'AI อ่านรูปใบวางบิล ช่องที่ไม่แน่ใจขึ้นสีเหลืองให้คนตรวจซ้ำ',
+      'นำเข้า Excel/CSV จาก Dynamics จับคู่คอลัมน์ให้อัตโนมัติ รองรับหลายพันแถว',
+      'เทียบชื่อ Vendor แบบยืดหยุ่น (ไม่สน บริษัท/จำกัด/Co., Ltd.) และตั้งค่าส่วนต่างการปัดเศษได้',
+      'สรุปผล ตรงกัน / ไม่ตรง / ไม่พบ / ซ้ำ พร้อมดาวน์โหลดผลเป็น Excel',
+    ],
+    n3: 'เดโมใช้ข้อมูล Vendor สมมติทั้งหมด และไม่ได้เปิดการอ่านรูปด้วย AI · เปิด “ตั้งค่า” แล้วติ๊ก “ดูหน้าจอแบบพนักงาน” เพื่อดูหน้ามือถือ',
+    a5: 'Billing Note Check: ตารางผลการเทียบใบวางบิลกับ Dynamics',
+    a6: 'Billing Note Check: หน้านำเข้าข้อมูลจาก Dynamics',
+    a7: 'Billing Note Check: หน้าจอพนักงานบนมือถือ',
     foot: 'ห้ามคัดลอกหรือนำไปใช้โดยไม่ได้รับอนุญาต',
   },
   en: {
@@ -164,6 +197,19 @@ const I18N = {
     a2: 'Hearth: choosing one of nine bakes',
     a3: 'Hearth: the baker’s production summary',
     a4: 'Puifai Pet Spa: home page with pixel-art dogs and cats',
+    k3: 'Billing-note checker against ERP data · a tool used at work',
+    d3: 'Built from a real pain point in my department: vendors hand in paper billing notes, and each one had to be checked by hand against Microsoft Dynamics to find bills not yet entered. Staff now photograph the cover sheet on their phone, AI reads the invoice number, date and amounts, and the result is matched against the Dynamics export instantly.',
+    h3: [
+      'Two screens in one system: staff scan on their phones, the admin reviews and edits on a desktop',
+      'AI reads the billing-note photo; uncertain fields turn yellow for a human to check',
+      'Excel/CSV import from Dynamics with automatic column mapping, thousands of rows',
+      'Lenient vendor-name matching (ignores Co., Ltd. and Thai company suffixes) and an adjustable rounding tolerance',
+      'Matched / mismatched / missing / duplicate summary, with an Excel download of the results',
+    ],
+    n3: 'The demo uses made-up vendors only, and AI photo reading is turned off. Open “ตั้งค่า” (Settings) and tick the staff-view box to see the phone screens.',
+    a5: 'Billing Note Check: results table matching billing notes to Dynamics',
+    a6: 'Billing Note Check: Dynamics data import',
+    a7: 'Billing Note Check: staff screen on a phone',
     foot: 'Not to be copied or reused without permission',
   },
 };

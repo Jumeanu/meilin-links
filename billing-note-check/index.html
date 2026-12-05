@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Billing Note Check · MEILIN Portfolio Demo</title>
+<meta name="description" content="เดโมระบบตรวจใบวางบิลเทียบข้อมูลจาก ERP · ผลงานของ MEILIN">
+<meta name="robots" content="noai, noimageai">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: Admin = dark left rail + centered work card (desk). Staff = phone app, bottom tabs, single column of cards. */
+:root{
+  --bg:#f1f5f5; --paper:#ffffff; --ink:#143642; --muted:#5b7078; --line:#d7e1e2; --soft:#e8f0f0;
+  --accent:#0F8B8D; --accent-ink:#ffffff; --accent-soft:#dcefef; --dyn-soft:#f6ead6;
+  --rail:#1d2b33; --rail-fg:#a9bcc2; --rail-badge:#3d5560;
+  --ok:#1f7a4a; --ok-bg:#e1f3e8; --bad:#A8201A; --bad-bg:#fbe5e3; --warn:#8a5a00; --warn-bg:#fff1cf; --flag:#fff6d6;
+  --f-display:"Bai Jamjuree","IBM Plex Sans Thai",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans Thai",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1a1e; --paper:#142429; --ink:#e3eef0; --muted:#93a9b0; --line:#28403f; --soft:#1a2f34;
+  --accent:#3fb6b3; --accent-ink:#06201f; --accent-soft:#16393a; --dyn-soft:#33291a;
+  --rail:#0a1316; --rail-fg:#8ea4ab; --rail-badge:#2c4148;
+  --ok:#6fd39b; --ok-bg:#163527; --bad:#ff8f86; --bad-bg:#3a1c1a; --warn:#f3c466; --warn-bg:#3a2e12; --flag:#3a3315; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1a1e; --paper:#142429; --ink:#e3eef0; --muted:#93a9b0; --line:#28403f; --soft:#1a2f34;
+  --accent:#3fb6b3; --accent-ink:#06201f; --accent-soft:#16393a; --dyn-soft:#33291a;
+  --rail:#0a1316; --rail-fg:#8ea4ab; --rail-badge:#2c4148;
+  --ok:#6fd39b; --ok-bg:#163527; --bad:#ff8f86; --bad-bg:#3a1c1a; --warn:#f3c466; --warn-bg:#3a2e12; --flag:#3a3315; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.55;-webkit-text-size-adjust:100%}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.hint{color:var(--muted);font-size:12.5px;margin:0}
+.note{font-size:12.5px;padding:8px 10px;border-radius:8px;background:var(--warn-bg);color:var(--warn);margin:0}
+.demo-note{background:var(--accent-soft);color:var(--ink);display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between}
+.demo-note a{color:var(--accent);font-weight:600;text-decoration:none;white-space:nowrap}
+.demo-note a:hover{text-decoration:underline}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,.btn{font:500 14px var(--f-body);border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:8px 12px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;position:relative;-webkit-tap-highlight-color:transparent}
+button:hover,.btn:hover{border-color:var(--accent)}
+button:focus-visible,.btn:focus-within,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.primary,.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+button.danger{color:var(--bad)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.btn input[type=file]{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---- shell ---- */
+.app{height:100%;display:grid;grid-template-columns:88px minmax(0,1fr);grid-template-rows:56px minmax(0,1fr);grid-template-areas:"top top" "rail main"}
+.topbar{grid-area:top;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--paper);border-bottom:1px solid var(--line);padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.brand b{font:600 14px var(--f-display);letter-spacing:.26em;white-space:nowrap}
+.brand span{font-size:12px;color:var(--muted);padding-left:14px;border-left:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me{display:flex;align-items:center;gap:8px}
+.role{font:600 11px var(--f-body);letter-spacing:.06em;padding:3px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.role.staff{background:var(--soft);color:var(--muted)}
+.rail{grid-area:rail;background:var(--rail);display:flex;flex-direction:column;padding-left:env(safe-area-inset-left,0px)}
+.rail a{position:relative;display:grid;justify-items:center;gap:4px;padding:14px 4px;color:var(--rail-fg);text-decoration:none;font-size:11px;line-height:1.2;text-align:center;-webkit-tap-highlight-color:transparent}
+.rail a .i{width:24px;height:24px;stroke-width:1.6}
+.rail a:hover{color:#fff}
+.rail a[aria-current="page"]{background:var(--accent);color:var(--accent-ink)}
+.rail .rail-end{margin-top:auto}
+.badge{position:absolute;top:8px;right:calc(50% - 26px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--rail-badge);color:#fff;font:600 10.5px/18px var(--f-mono);font-style:normal}
+.badge.alert{background:var(--bad)}
+.badge:empty{display:none}
+.main{grid-area:main;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--bg);padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px));padding-block:24px 40px}
+.view{max-width:1680px;margin:0 auto;display:grid;gap:14px;align-content:start}
+.page-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.page-head h1{font:600 22px var(--f-display);margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.who{font:500 11px var(--f-body);letter-spacing:.06em;color:var(--muted);margin-left:4px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:8px;box-shadow:0 1px 2px color-mix(in srgb,var(--ink) 6%,transparent);min-width:0;display:grid}
+.card.pad{padding:16px;gap:12px}
+.card.over{outline:2px dashed var(--accent);outline-offset:-6px}
+.card-top{padding:14px 16px;display:grid;gap:10px;border-bottom:1px solid var(--line)}
+.card-foot{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:16px;padding:10px 16px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+.card-foot label{display:flex;align-items:center;gap:8px}
+.icon-btn{min-height:36px;min-width:36px;padding:6px;border-color:transparent;background:transparent;color:var(--accent);font:600 14px var(--f-mono)}
+.icon-btn:hover{border-color:var(--accent)}
+.page-head h1 .icon-btn:first-of-type{border-color:var(--line)}
+
+/* tables */
+.tbl{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{font:600 11.5px var(--f-body);text-align:left;color:var(--muted);background:var(--soft);padding:9px 8px;white-space:nowrap}
+th.r,td.r{text-align:right} .ctr{text-align:center}
+td{border-top:1px solid var(--line);padding:4px 6px;vertical-align:middle}
+td input{width:100%;font:13px var(--f-body);color:var(--ink);background:transparent;border:1px solid transparent;border-radius:6px;padding:5px 6px;min-width:120px}
+td input:hover{border-color:var(--line)}
+td input.text{min-width:200px} td input.mono,td input.date{min-width:140px}
+td input.num{text-align:right}
+input.flag{background:var(--flag)!important;border-color:var(--warn)!important}
+input.num,input.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.thumb img{width:40px;height:40px;object-fit:cover;border-radius:5px;cursor:zoom-in;display:block;background:var(--soft)}
+.x{border:none;background:none;color:var(--muted);min-height:32px;padding:4px 8px}
+.x:hover{color:var(--bad)}
+.empty{padding:28px 16px;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
+.res td{white-space:nowrap;padding:8px;font-size:12.5px;background:linear-gradient(var(--tint,transparent),var(--tint,transparent)),var(--paper)}
+.res tr.bad{--tint:color-mix(in srgb,var(--bad-bg) 55%,transparent)}
+.res tr.warn{--tint:color-mix(in srgb,var(--warn-bg) 55%,transparent)}
+.res th{border-left:1px solid var(--line)}
+.res th.g-acc{background:var(--accent-soft);color:var(--ink)}
+.res th.g-dyn{background:var(--dyn-soft);color:var(--ink)}
+.res tr.grp th{text-align:center;font-size:12px}
+.res .c1,.res .c2{position:sticky;z-index:1}
+.res .c1{left:0;min-width:180px}
+.res .c2{left:180px;min-width:130px;box-shadow:1px 0 0 var(--line)}
+.res th.c1,.res th.c2{background:var(--soft);z-index:2}
+.cell-bad{color:var(--bad);font-weight:600}
+.mk{font-weight:700;color:var(--muted)} .mk.ok{color:var(--ok)} .mk.bad{color:var(--bad)}
+.pill{display:inline-flex;align-items:center;gap:4px;font:600 12px var(--f-body);padding:3px 9px;border-radius:99px;white-space:nowrap}
+.pill.ok{background:var(--ok-bg);color:var(--ok)} .pill.bad{background:var(--bad-bg);color:var(--bad)} .pill.warn{background:var(--warn-bg);color:var(--warn)}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.stat{border-radius:8px;padding:12px 14px;background:var(--soft);display:grid;gap:2px;border:1px solid transparent;text-align:left;justify-content:stretch;min-height:0}
+.stat b{font:600 26px var(--f-mono);font-variant-numeric:tabular-nums}
+.stat span{font-size:12.5px;color:var(--muted)}
+.stat.ok b{color:var(--ok)} .stat.bad b{color:var(--bad)} .stat.warn b{color:var(--warn)}
+.stat[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+
+/* import / misc */
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.map label{display:grid;gap:3px;font-size:12px;color:var(--muted)}
+select{font:13px var(--f-body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:6px;min-height:34px}
+textarea{width:100%;min-height:90px;font:12.5px var(--f-mono);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px}
+details summary{cursor:pointer;color:var(--accent);font-weight:500;font-size:13px}
+.search{font:14px var(--f-body);padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);min-width:0;width:min(320px,100%)}
+.lastimp{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted)}
+.lastimp b{color:var(--ink);font-weight:600}
+.jobs{display:grid;gap:6px}
+.job{display:flex;gap:10px;align-items:center;font-size:13px;padding:8px 10px;border-radius:8px;background:var(--soft);min-width:0}
+.job img{width:36px;height:36px;object-fit:cover;border-radius:5px;flex:none}
+.job .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.job .st{margin-left:auto;font-weight:500;white-space:nowrap}
+.job.err .st{color:var(--bad)} .job.done .st{color:var(--ok)}
+.set{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 18px;border-top:1px solid var(--line)}
+.set:first-child{border-top:none}
+.set b{display:block;font-weight:600}
+.set small{color:var(--muted);font-size:12.5px;display:block}
+.set input[type=number]{width:100px;font:14px var(--f-mono);padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
+.set input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
+.settings-list{padding:0;gap:0}
+
+/* staff: mobile cards */
+.capture{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.capture .btn{min-height:96px;flex-direction:column;font-size:15px;border-radius:12px}
+.capture .btn .i{width:30px;height:30px}
+.cards{display:grid;gap:10px}
+.icard{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px;border-left:4px solid var(--line)}
+.icard.ok{border-left-color:var(--ok)} .icard.bad{border-left-color:var(--bad)} .icard.warn{border-left-color:var(--warn)}
+.icard-h{display:flex;gap:10px;align-items:center;min-width:0}
+.icard-h img{width:48px;height:48px;object-fit:cover;border-radius:6px;cursor:zoom-in;flex:none;background:var(--soft)}
+.icard-h .t{min-width:0;display:grid}
+.icard-h .t b{font:600 15px var(--f-mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.icard-h .t span{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.icard-h .pill{margin-left:auto}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fields label{display:grid;gap:2px;font-size:11.5px;color:var(--muted);min-width:0}
+.fields label.wide{grid-column:1/-1}
+.fields input{font:16px var(--f-body);color:var(--ink);background:var(--soft);border:1px solid transparent;border-radius:8px;padding:8px 9px;width:100%;min-width:0}
+.cmp{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:4px 10px;font-size:13px;align-items:baseline}
+.cmp .h{font-size:11px;color:var(--muted)}
+.cmp .v{font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmp .v.txt{font-family:var(--f-body);text-align:left}
+.icard-f{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);gap:8px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+.chip{flex:none;min-height:36px;border-radius:99px;padding:6px 12px;font-size:13px}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.chip b{font-family:var(--f-mono)}
+
+body.staff .app{grid-template-columns:minmax(0,1fr);grid-template-rows:52px minmax(0,1fr) auto;grid-template-areas:"top" "main" "rail"}
+body.staff .main{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 24px}
+body.staff .view{max-width:640px}
+body.staff .rail{flex-direction:row;padding-right:env(safe-area-inset-right,0px);padding-bottom:env(safe-area-inset-bottom,0px);justify-content:center}
+body.staff .rail a{flex:1;max-width:200px;padding:9px 2px;font-size:12px}
+body.staff .rail .rail-end{margin-top:0}
+body.staff .badge{top:4px}
+body.staff .brand span{display:none}
+body.staff [data-admin]{display:none!important}
+body:not(.staff) [data-staff]{display:none!important}
+@media (max-width:700px){
+  .app{grid-template-columns:minmax(0,1fr);grid-template-rows:52px minmax(0,1fr) auto;grid-template-areas:"top" "main" "rail"}
+  .rail{flex-direction:row;padding-right:env(safe-area-inset-right,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+  .rail a{flex:1;padding:8px 2px}
+  .rail .rail-end{margin-top:0}
+  .badge{top:4px}
+  .brand span{display:none}
+  .main{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 24px}
+  .page-head h1{font-size:19px}
+  .res .c1,.res .c2{position:static;min-width:0;box-shadow:none}
+}
+.credit{max-width:1680px;margin:28px auto 0;padding-top:12px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted);text-align:center;letter-spacing:.02em}
+.credit b{font-weight:600;color:var(--ink)}
+.credit a{color:inherit}
+body.staff .credit{max-width:640px}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:8px;font-size:13px;z-index:20;max-width:calc(100% - 32px)}
+.viewer{position:fixed;inset:0;background:rgba(0,0,0,.78);display:grid;place-items:center;z-index:30;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.viewer img{max-height:88vh;max-width:100%;border-radius:6px;background:#fff}
+.viewer button{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px))}
+@media (prefers-reduced-motion:no-preference){.spin::before{content:"";display:inline-block;width:11px;height:11px;margin-right:6px;border:2px solid var(--accent);border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-1px}@keyframes sp{to{transform:rotate(360deg)}}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-img" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 4 4 3-3 4 4"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></symbol>
+  <symbol id="i-match" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="i-opt" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+</svg>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><b>BILLING NOTE CHECK</b><span>ตรวจสอบใบวางบิล</span></div>
+    <div class="me"><span class="role" id="roleChip">กำลังโหลด…</span></div>
+  </header>
+
+  <nav class="rail" aria-label="เมนู">
+    <a href="#dynamics" data-nav="dynamics" data-admin><svg class="i"><use href="#i-db"/></svg><span>Dynamics</span><i class="badge" id="bDyn"></i></a>
+    <a href="#scan" data-nav="scan"><svg class="i"><use href="#i-cam"/></svg><span data-admin>ใบวางบิล</span><span data-staff>สแกน</span><i class="badge" id="bScan"></i></a>
+    <a href="#match" data-nav="match"><svg class="i"><use href="#i-match"/></svg><span>ผล Match</span><i class="badge alert" id="bMatch"></i></a>
+    <a href="#options" data-nav="options" class="rail-end" data-admin><svg class="i"><use href="#i-opt"/></svg><span>ตั้งค่า</span></a>
+  </nav>
+
+  <main class="main">
+    <p class="note demo-note" id="demoNote" style="max-width:1680px;margin:0 auto 14px"><span>เดโมสำหรับ Portfolio · ข้อมูลทั้งหมดเป็นตัวอย่างสมมติ ลองแก้ ลองนำเข้า Excel หรือสลับเป็นหน้าจอพนักงานได้ที่ “ตั้งค่า” · ไม่มีการบันทึกข้อมูล</span><a href="../portfolio/">← กลับ Portfolio</a></p>
+
+    <!-- ADMIN: Dynamics import -->
+    <section class="view" id="view-dynamics" aria-labelledby="h-dyn" data-admin>
+      <div class="page-head">
+        <h1 id="h-dyn">ข้อมูลจาก Dynamics <span class="who">ADMIN</span></h1>
+        <label class="btn primary" for="fileChk"><svg class="i"><use href="#i-up"/></svg>อัปโหลด Excel / CSV<input id="fileChk" type="file" accept=".xlsx,.xls,.csv"></label>
+      </div>
+      <div id="mapBox" hidden class="card pad">
+        <strong>นำเข้าไฟล์ <span class="hint" id="mapFile"></span></strong>
+        <p class="hint">ตรวจว่าแต่ละช่องตรงกับคอลัมน์ในไฟล์ แล้วเลือกวิธีนำเข้า</p>
+        <div class="map" id="mapGrid"></div>
+        <div class="row">
+          <label class="row" style="gap:6px"><input type="radio" name="mode" id="modeReplace" value="replace" checked> แทนที่ข้อมูลเดิมทั้งหมด</label>
+          <label class="row" style="gap:6px"><input type="radio" name="mode" id="modeAppend" value="append"> เพิ่มต่อจากข้อมูลเดิม</label>
+        </div>
+        <div class="row"><button type="button" class="primary" id="applyMap">นำเข้า <span id="mapCount"></span></button><button type="button" class="ghost" id="cancelMap">ยกเลิก</button></div>
+      </div>
+      <div class="card" id="dropChk">
+        <div class="card-top">
+          <div class="lastimp" id="lastImp"></div>
+          <details>
+            <summary>วางข้อมูลจาก Excel แทนการอัปโหลด</summary>
+            <p class="hint">คัดลอกตารางจาก Excel รวมแถวหัวตาราง แล้ววางที่นี่</p>
+            <textarea id="pasteChk" placeholder="Vendor Name	PINV No.	PO No.	Invoice No.	Amount	Amount Incl. VAT"></textarea>
+            <div class="row"><button type="button" id="usePaste">ใช้ข้อมูลที่วาง</button></div>
+          </details>
+          <input class="search" id="dynSearch" type="search" placeholder="ค้นหา Vendor / PINV / PO / Invoice" aria-label="ค้นหาข้อมูล Dynamics">
+        </div>
+        <div class="tbl"><table>
+          <thead><tr><th>Vendor Name</th><th>PINV No.</th><th>PO No.</th><th>Invoice No.</th><th class="r">ไม่รวม VAT</th><th class="r">รวม VAT</th></tr></thead>
+          <tbody id="dynBody"></tbody>
+        </table></div>
+        <div class="card-foot" id="dynFoot"></div>
+      </div>
+    </section>
+
+    <!-- SCAN -->
+    <section class="view" id="view-scan" aria-labelledby="h-scan">
+      <div class="page-head">
+        <h1 id="h-scan"><span data-admin>ใบวางบิลจาก Vendor</span><span data-staff>สแกนใบปะหน้า</span></h1>
+        <div class="row" data-admin>
+          <label class="btn primary" for="fileScanA"><svg class="i"><use href="#i-img"/></svg>เลือกรูปใบปะหน้า<input id="fileScanA" type="file" accept="image/*" multiple></label>
+          <button type="button" id="addAcc"><svg class="i"><use href="#i-plus"/></svg>เพิ่มแถวเอง</button>
+        </div>
+      </div>
+      <div class="capture" data-staff>
+        <label class="btn primary" for="fileCam"><svg class="i"><use href="#i-cam"/></svg>ถ่ายรูป<input id="fileCam" type="file" accept="image/*" capture="environment"></label>
+        <label class="btn" for="fileLib"><svg class="i"><use href="#i-img"/></svg>เลือกจากอัลบั้ม<input id="fileLib" type="file" accept="image/*" multiple></label>
+      </div>
+      <p class="note" id="scanOff" hidden>ในเดโมนี้ระบบจะเก็บรูปไว้ให้ แต่ไม่ได้อ่านข้อมูลอัตโนมัติ (เวอร์ชันใช้งานจริงใช้ AI อ่านเลข Invoice ยอดเงิน และวันที่จากรูปให้) ลองพิมพ์ข้อมูลเองในช่องสีเหลืองได้เลย</p>
+      <div class="jobs" id="jobs"></div>
+      <p class="hint" data-staff>ถ่ายให้เห็นเลข Invoice ยอดเงิน และวันที่ชัด ๆ ช่องสีเหลืองคือช่องที่ระบบไม่แน่ใจ แตะรูปเพื่อดูเต็มแล้วแก้ให้ถูก ระบบเทียบกับ Dynamics ให้ทันที</p>
+      <div class="row" data-staff><button type="button" id="addAccS"><svg class="i"><use href="#i-plus"/></svg>พิมพ์เอง</button><span class="hint" id="myCount"></span></div>
+      <div class="cards" id="scanCards" data-staff></div>
+      <div class="card" id="dropScan" data-admin>
+        <div class="card-top"><p class="hint">รายการที่พนักงานสแกนเข้ามา แก้ไขในตารางได้เลย ช่องสีเหลืองคือช่องที่ระบบไม่แน่ใจ กดรูปเล็กเพื่อดูรูปเต็ม</p></div>
+        <div class="tbl"><table>
+          <thead><tr><th></th><th>Vendor Name</th><th>Invoice No.</th><th>วันที่ใน Invoice</th><th class="r">ไม่รวม VAT</th><th class="r">รวม VAT</th><th>สแกนโดย</th><th></th></tr></thead>
+          <tbody id="accBody"></tbody>
+        </table></div>
+        <div class="card-foot" id="accFoot"></div>
+      </div>
+    </section>
+
+    <!-- MATCH -->
+    <section class="view" id="view-match" aria-labelledby="h-res">
+      <div class="page-head">
+        <h1 id="h-res">ผลการ Match
+          <button type="button" class="icon-btn" id="btnExport" title="ดาวน์โหลด Excel" aria-label="ดาวน์โหลด Excel" data-admin><svg class="i"><use href="#i-dl"/></svg></button>
+          <button type="button" class="icon-btn" id="btnCopy" title="คัดลอกผล" aria-label="คัดลอกผล" data-admin><svg class="i"><use href="#i-copy"/></svg></button>
+        </h1>
+      </div>
+      <div class="chips" id="chips" data-staff role="group" aria-label="กรองผล"></div>
+      <div class="cards" id="resCards" data-staff></div>
+      <div class="row" data-staff><button type="button" id="moreCards" hidden>แสดงเพิ่ม</button></div>
+      <div class="card" data-admin>
+        <div class="card-top"><div class="summary" id="summary" role="group" aria-label="กรองผล"></div></div>
+        <div class="tbl"><table class="res">
+          <thead>
+            <tr class="grp"><th rowspan="2" class="c1">ผล</th><th rowspan="2" class="c2">Invoice No.</th>
+              <th colspan="4" class="g-acc">ฝั่งบัญชี · ใบวางบิล</th><th colspan="5" class="g-dyn">ฝั่งผู้ตรวจสอบ · Dynamics</th>
+              <th colspan="4">การเทียบ</th><th rowspan="2">รายการที่ไม่ตรง</th></tr>
+            <tr><th class="g-acc">Vendor Name</th><th class="g-acc">วันที่ใน Invoice</th><th class="g-acc r">ไม่รวม VAT</th><th class="g-acc r">รวม VAT</th>
+              <th class="g-dyn">Vendor Name</th><th class="g-dyn">PINV No.</th><th class="g-dyn">PO No.</th><th class="g-dyn r">ไม่รวม VAT</th><th class="g-dyn r">รวม VAT</th>
+              <th class="ctr">Vendor</th><th class="ctr">ไม่รวม VAT</th><th class="ctr">รวม VAT</th><th class="r">ส่วนต่าง<br>รวม VAT</th></tr>
+          </thead>
+          <tbody id="resBody"></tbody>
+        </table></div>
+        <div class="card-foot">
+          <label>แถวต่อหน้า <select id="perPage"><option>25</option><option selected>50</option><option>100</option></select></label>
+          <span id="pageInfo" class="mono"></span>
+          <span class="row" style="gap:2px">
+            <button type="button" class="icon-btn" data-page="first" aria-label="หน้าแรก">|‹</button>
+            <button type="button" class="icon-btn" data-page="prev" aria-label="หน้าก่อน">‹</button>
+            <button type="button" class="icon-btn" data-page="next" aria-label="หน้าถัดไป">›</button>
+            <button type="button" class="icon-btn" data-page="last" aria-label="หน้าสุดท้าย">›|</button>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN: options -->
+    <section class="view" id="view-options" aria-labelledby="h-opt" data-admin>
+      <div class="page-head"><h1 id="h-opt">ตั้งค่า</h1></div>
+      <div class="card settings-list">
+        <label class="set"><span><b>ยอดเงินต่างกันได้ไม่เกิน (บาท)</b><small>ใช้กับทุกคนในทีม เผื่อการปัดเศษสตางค์</small></span><input id="tol" type="number" step="0.01" min="0" value="0.01"></label>
+        <label class="set"><span><b>เทียบชื่อ Vendor แบบยืดหยุ่น</b><small>ไม่สนช่องว่าง จุด จุลภาค และคำว่า บริษัท / จำกัด / Co., Ltd.</small></span><input id="looseVendor" type="checkbox" checked></label>
+        <label class="set"><span><b>ดูหน้าจอแบบพนักงาน (มือถือ)</b><small>ลองดูว่าพนักงานเห็นอะไร เปลี่ยนเฉพาะเครื่องนี้ ข้อมูลไม่เปลี่ยน</small></span><input id="previewStaff" type="checkbox"></label>
+        <div class="set"><span><b>ล้างรายการที่ตรงกันแล้ว</b><small>ลบใบวางบิลที่ Match ผ่านออกจากระบบ เพื่อเริ่มรอบใหม่</small></span><button type="button" class="danger" id="clearOk">ล้างที่ตรงแล้ว</button></div>
+        <div class="set"><span><b>ล้างใบวางบิลทั้งหมด</b><small>ลบรายการสแกนทุกรายการ</small></span><button type="button" class="danger" id="clearScans">ล้างทั้งหมด</button></div>
+        <div class="set"><span><b>ล้างข้อมูล Dynamics</b><small>ลบข้อมูลที่นำเข้าจาก Excel ทั้งหมด</small></span><button type="button" class="danger" id="clearDyn">ล้างข้อมูล Dynamics</button></div>
+        <div class="set"><span><b>เริ่มเดโมใหม่</b><small>คืนข้อมูลตัวอย่างทั้งหมดเหมือนตอนเปิดหน้าครั้งแรก</small></span><button type="button" id="resetDemo">คืนข้อมูลตัวอย่าง</button></div>
+      </div>
+    </section>
+    <footer class="credit">© 2026 <b>MEILIN</b> · Portfolio demo · <a href="../portfolio/">ดูผลงานอื่น</a></footer>
+  </main>
+</div>
+<button type="button" id="previewExit" class="primary" hidden style="position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:15;box-shadow:0 4px 14px rgba(0,0,0,.18)">กลับหน้าจอ Admin</button>
+<div id="viewer" class="viewer" hidden><button type="button" id="closeViewer">ปิด</button><img id="viewerImg" alt="รูปใบปะหน้า"></div>
+<div id="toast" class="toast" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const num=v=>{if(v===null||v===undefined||v==="")return null;const n=parseFloat(String(v).replace(/[,\s฿]/g,"").replace(/^\((.*)\)$/,"-$1"));return isFinite(n)?n:null};
+const fmt=n=>n===null||n===undefined?"–":n.toLocaleString("th-TH",{minimumFractionDigits:2,maximumFractionDigits:2});
+const normInv=s=>String(s??"").toUpperCase().replace(/\s+/g,"");
+const fmtDate=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||"");return m?`${m[3]}/${m[2]}/${m[1]}`:(d||"")};
+const fmtWhen=t=>{if(!t)return"";const d=new Date(t);return d.toLocaleDateString("th-TH",{day:"numeric",month:"short"})+" "+d.toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"})};
+const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+function toast(t){const el=$("#toast");el.textContent=t;el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,2800)}
+
+/* ---------- state (portfolio demo: everything lives in memory) ---------- */
+const demo=true,isAdmin=true,meId="me";
+let sample=null;
+let scans=[];            // [{id,vendor,inv,date,excl,incl,flags,by,at,img,thumb}]
+let dynRows=[];          // [{vendor,pinv,po,inv,excl,incl}]
+let dynMeta=null;        // {file, at, by}
+let cfg={tol:0.01,loose:true};
+const names={me:"คุณ",s1:"พนักงาน A",s2:"พนักงาน B"};
+let view="match", filter="all", page=0, dynPage=0, cardLimit=30;
+
+/* Fictional vendors and documents, made up for this demo */
+const H=36e5;
+const DEMO_SCANS=[
+  {id:"d1",vendor:"ตัวอย่าง เทรดดิ้ง จำกัด",inv:"INV-6910-001",date:"2026-10-15",excl:"10000",incl:"10700",flags:[],by:"s1",at:Date.now()-9*H},
+  {id:"d2",vendor:"ตัวอย่าง เทรดดิ้ง จำกัด",inv:"INV-6910-002",date:"2026-10-16",excl:"2500",incl:"2675",flags:["incl"],by:"s1",at:Date.now()-8*H},
+  {id:"d3",vendor:"Sample Supply Co., Ltd.",inv:"SS-24871",date:"2026-10-18",excl:"8400",incl:"8988",flags:[],by:"s2",at:Date.now()-7*H},
+  {id:"d4",vendor:"ไร่ผักสมมติ ฟาร์ม",inv:"FM-0451",date:"2026-10-20",excl:"4200",incl:"4494",flags:[],by:"s2",at:Date.now()-6*H},
+  {id:"d5",vendor:"Mock Seafood Co., Ltd.",inv:"MS-77120",date:"2026-10-21",excl:"15600",incl:"16692",flags:[],by:"s1",at:Date.now()-5*H},
+  {id:"d6",vendor:"บจก. เดโม แพ็คเกจจิ้ง",inv:"PK-2026-118",date:"2026-10-22",excl:"3150",incl:"3370.50",flags:[],by:"me",at:Date.now()-4*H},
+  {id:"d7",vendor:"Example Dairy Co., Ltd.",inv:"ED-55102",date:"2026-10-23",excl:"6800",incl:"7276",flags:["date"],by:"s2",at:Date.now()-3*H},
+  {id:"d8",vendor:"Mock Seafood Co., Ltd.",inv:"MS-77121",date:"2026-10-24",excl:"9900",incl:"",flags:["incl"],by:"s1",at:Date.now()-2*H},
+  {id:"d9",vendor:"Fictional Fruits Ltd.",inv:"FF-3302",date:"2026-10-25",excl:"5400",incl:"5778",flags:[],by:"me",at:Date.now()-1*H}];
+const DEMO_DYN=[
+  {vendor:"บริษัท ตัวอย่าง เทรดดิ้ง จำกัด",pinv:"PINV-26-00881",po:"PO-26-01412",inv:"INV-6910-001",excl:"10000",incl:"10700"},
+  {vendor:"บริษัท ตัวอย่าง เทรดดิ้ง จำกัด",pinv:"PINV-26-00882",po:"PO-26-01413",inv:"INV-6910-002",excl:"2500",incl:"2765"},
+  {vendor:"Sample Supply Co.,Ltd",pinv:"PINV-26-00890",po:"PO-26-01420",inv:"SS-24990",excl:"1200",incl:"1284"},
+  {vendor:"ไร่ผักสมมติ ฟาร์ม",pinv:"PINV-26-00893",po:"PO-26-01425",inv:"FM-0451",excl:"4200",incl:"4494"},
+  {vendor:"MOCK SEAFOOD CO.,LTD.",pinv:"PINV-26-00897",po:"PO-26-01431",inv:"MS-77120",excl:"15600",incl:"16692"},
+  {vendor:"บริษัท เดโม แพ็คเกจจิ้ง จำกัด",pinv:"PINV-26-00901",po:"PO-26-01436",inv:"PK-2026-118",excl:"3150",incl:"3370.5"},
+  {vendor:"Example Milk Co., Ltd.",pinv:"PINV-26-00904",po:"PO-26-01440",inv:"ED-55102",excl:"6800",incl:"7276"},
+  {vendor:"MOCK SEAFOOD CO.,LTD.",pinv:"PINV-26-00906",po:"PO-26-01442",inv:"MS-77121",excl:"9900",incl:"10593"},
+  {vendor:"Fictional Fruits Ltd.",pinv:"PINV-26-00910",po:"PO-26-01447",inv:"FF-3302",excl:"5400",incl:"5778"},
+  {vendor:"Fictional Fruits Ltd.",pinv:"PINV-26-00911",po:"PO-26-01448",inv:"FF-3315",excl:"2100",incl:"2247"}];
+function loadDemo(){scans=DEMO_SCANS.map(r=>({...r,flags:[...r.flags]}));dynRows=DEMO_DYN.map(r=>({...r}));
+  dynMeta={file:"Dynamics_Export_ตัวอย่าง.xlsx",at:Date.now()-864e5,by:"me"};cfg={tol:0.01,loose:true}}
+
+/* ---------- match ---------- */
+function normVendor(s){let v=String(s??"").toUpperCase().trim().replace(/\s+/g," ");if(!cfg.loose)return v;
+  return v.replace(/บริษัท|บจก\.?|ห้างหุ้นส่วนจำกัด|หจก\.?|จำกัด|\(มหาชน\)|มหาชน|\bCOMPANY\b|\bCO\b|\bLTD\b|\bLIMITED\b|\bPUBLIC\b|\bPCL\b|\bINC\b/g,"").replace(/[\s.,()\-]/g,"")}
+function matchOne(a,cA,dynIdx){
+  const k=normInv(a.inv),cs=dynIdx[k]||[],c=cs[0],o={a,c,k,issues:[]};
+  if(cA[k]>1){o.st="warn";o.label="⚠ เลข Invoice ซ้ำในใบวางบิล";return o}
+  if(!c){o.st="warn";o.label="⚠ ไม่พบใน Dynamics";return o}
+  if(cs.length>1){o.st="warn";o.label="⚠ เลข Invoice ซ้ำใน Dynamics";return o}
+  const tol=Math.max(0,num(cfg.tol)??0.01)+1e-9;
+  o.vOk=normVendor(a.vendor)===normVendor(c.vendor);
+  const ae=num(a.excl),ce=num(c.excl),ai=num(a.incl),ci=num(c.incl);
+  o.eOk=ae===null||ce===null?null:Math.abs(ae-ce)<=tol;
+  o.iOk=ai===null||ci===null?null:Math.abs(ai-ci)<=tol;
+  o.diff=ai!==null&&ci!==null?ai-ci:null;
+  if(!o.vOk)o.issues.push("Vendor Name");if(o.eOk===false)o.issues.push("ยอดไม่รวม VAT");if(o.iOk===false)o.issues.push("ยอดรวม VAT");
+  if(o.issues.length){o.st="bad";o.label="✗ ไม่ตรง"}
+  else if(o.eOk===null||o.iOk===null){o.st="warn";o.label="⚠ ยอดเงินไม่ครบ";o.issues.push(ae===null||ai===null?"ใบวางบิลไม่มียอด":"Dynamics ไม่มียอด")}
+  else{o.st="ok";o.label="✓ ตรงกัน"}
+  return o;
+}
+let _m=null;
+function match(){
+  if(_m)return _m;
+  const acc=scans.filter(r=>normInv(r.inv)),dynIdx={},cA={};
+  dynRows.forEach(c=>{const k=normInv(c.inv);if(k)(dynIdx[k]=dynIdx[k]||[]).push(c)});
+  acc.forEach(r=>{const k=normInv(r.inv);cA[k]=(cA[k]||0)+1});
+  const rows=acc.map(a=>matchOne(a,cA,dynIdx));
+  const extra=dynRows.filter(c=>normInv(c.inv)&&!cA[normInv(c.inv)]).map(c=>({a:null,c,st:"warn",label:"⚠ มีใน Dynamics แต่ยังไม่มีใบวางบิล",issues:[],extra:1}));
+  return _m=rows.concat(extra);
+}
+const resultFor=a=>match().find(r=>r.a===a);
+
+/* ---------- render ---------- */
+let pendingRender=false;
+function render(){
+  const ae=document.activeElement;
+  if(ae&&ae.dataset&&ae.dataset.id&&ae.matches("input")){pendingRender=true;return}
+  pendingRender=false;_m=null;
+  renderBadges();
+  if(view==="dynamics")renderDyn();
+  if(view==="scan")isStaff()?renderScanCards():renderAcc();
+  if(view==="match")isStaff()?renderResCards():renderRes();
+  if(view==="options"){$("#tol").value=cfg.tol;$("#looseVendor").checked=!!cfg.loose}
+}
+document.addEventListener("focusout",()=>setTimeout(()=>{if(pendingRender)render()},0));
+const isStaff=()=>document.body.classList.contains("staff");
+function renderBadges(){
+  const all=match(),probs=all.filter(r=>r.st!=="ok"&&(!isStaff()||!r.extra)).length;
+  $("#bMatch").textContent=probs||"";
+  $("#bScan").textContent=isStaff()?"":(scans.length||"");
+  $("#bDyn").textContent=dynRows.length?(dynRows.length>999?"999+":dynRows.length):"";
+}
+const nameOf=id=>id?(names[id]||"พนักงาน"):"–";
+const imgSrc=r=>r.thumb||"";
+
+function fieldInput(r,k,kind,label){
+  const v=kind==="num"&&num(r[k])!==null?fmt(num(r[k])):(r[k]??"");
+  const flag=(r.flags||[]).includes(k)?" flag":"";
+  return `<input id="f-${r.id}-${k}" data-id="${r.id}" data-k="${k}" class="${kind}${flag}" type="${kind==="date"?"date":"text"}" ${kind==="num"?'inputmode="decimal"':""} ${kind==="mono"?'autocapitalize="characters" autocorrect="off" spellcheck="false"':""} value="${esc(v)}" aria-label="${label}">`;
+}
+function renderAcc(){
+  const b=$("#accBody"),rows=[...scans].sort((x,y)=>(y.at||0)-(x.at||0));
+  $("#accFoot").textContent=`${rows.length} รายการ`;
+  if(!rows.length){b.innerHTML=`<tr><td colspan="8" class="empty"><b>ยังไม่มีใบวางบิล</b>เมื่อพนักงานถ่ายรูปใบปะหน้าจากมือถือ รายการจะขึ้นที่นี่ทันที</td></tr>`;return}
+  b.innerHTML=rows.map(r=>`<tr>
+    <td class="thumb">${imgSrc(r)?`<img src="${esc(imgSrc(r))}" alt="รูปใบปะหน้า" data-view="${r.id}">`:""}</td>
+    <td>${fieldInput(r,"vendor","text","Vendor Name")}</td><td>${fieldInput(r,"inv","mono","Invoice No.")}</td>
+    <td>${fieldInput(r,"date","date","วันที่")}</td><td>${fieldInput(r,"excl","num","ไม่รวม VAT")}</td><td>${fieldInput(r,"incl","num","รวม VAT")}</td>
+    <td style="white-space:nowrap;font-size:12px;color:var(--muted)">${esc(nameOf(r.by))}<br>${esc(fmtWhen(r.at))}</td>
+    <td><button class="x" type="button" data-del="${r.id}" aria-label="ลบรายการ">✕</button></td></tr>`).join("");
+}
+function cmpBlock(o){
+  if(!o||!o.c||!o.a)return"";
+  const c=o.c,a=o.a,cl=ok=>ok===false?" cell-bad":"";
+  return `<div class="cmp"><span class="h"></span><span class="h" style="text-align:right">ใบวางบิล</span><span class="h" style="text-align:right">Dynamics</span>
+    <span class="h">Vendor</span><span class="v txt${cl(o.vOk)}">${esc(a.vendor||"–")}</span><span class="v txt${cl(o.vOk)}">${esc(c.vendor||"–")}</span>
+    <span class="h">ไม่รวม VAT</span><span class="v${cl(o.eOk)}">${fmt(num(a.excl))}</span><span class="v${cl(o.eOk)}">${fmt(num(c.excl))}</span>
+    <span class="h">รวม VAT</span><span class="v${cl(o.iOk)}">${fmt(num(a.incl))}</span><span class="v${cl(o.iOk)}">${fmt(num(c.incl))}</span>
+    <span class="h">PINV / PO</span><span class="v" style="grid-column:2/4">${esc((c.pinv||"–")+" / "+(c.po||"–"))}</span></div>`;
+}
+function scanCard(r,editable){
+  const o=resultFor(r)||{st:"warn",label:"⚠ ยังไม่มีเลข Invoice",issues:[]};
+  return `<article class="icard ${o.st}">
+    <div class="icard-h">${imgSrc(r)?`<img src="${esc(imgSrc(r))}" alt="รูปใบปะหน้า" data-view="${r.id}">`:""}
+      <div class="t"><b>${esc(r.inv||"ไม่มีเลข Invoice")}</b><span>${esc(r.vendor||"–")}</span></div>
+      <span class="pill ${o.st}">${o.label}</span></div>
+    ${editable?`<div class="fields">
+      <label class="wide">Vendor Name${fieldInput(r,"vendor","text","Vendor Name")}</label>
+      <label>Invoice No.${fieldInput(r,"inv","mono","Invoice No.")}</label>
+      <label>วันที่ใน Invoice${fieldInput(r,"date","date","วันที่")}</label>
+      <label>ไม่รวม VAT${fieldInput(r,"excl","num","ไม่รวม VAT")}</label>
+      <label>รวม VAT${fieldInput(r,"incl","num","รวม VAT")}</label></div>`:""}
+    ${o.issues.length?`<p class="hint" style="color:var(--${o.st==="bad"?"bad":"warn"})">${esc(o.issues.join(", "))}</p>`:""}
+    ${cmpBlock(o)}
+    <div class="icard-f"><span>${esc(nameOf(r.by))} · ${esc(fmtWhen(r.at))}</span>${editable?`<button class="x" type="button" data-del="${r.id}">ลบ</button>`:""}</div>
+  </article>`;
+}
+function renderScanCards(){
+  const mine=[...scans].sort((x,y)=>(y.at||0)-(x.at||0));
+  $("#myCount").textContent=mine.length?`รายการที่สแกน ${mine.length} รายการ`:"";
+  $("#scanCards").innerHTML=mine.length?mine.slice(0,40).map(r=>scanCard(r,true)).join(""):
+    `<div class="icard empty"><b>ยังไม่มีรายการที่คุณสแกน</b>กด "ถ่ายรูป" เพื่อถ่ายใบปะหน้าที่ Vendor มาวางบิล</div>`;
+}
+const filtered=all=>filter==="all"?all:all.filter(r=>r.st===filter);
+function chipData(all){const n=s=>all.filter(r=>r.st===s).length;
+  return[["all","ทั้งหมด",all.length,""],["ok","ตรงกัน",n("ok"),"ok"],["bad","ไม่ตรง",n("bad"),"bad"],["warn","ไม่พบ / ซ้ำ / ไม่ครบ",n("warn"),"warn"]]}
+function renderResCards(){
+  const all=match().filter(r=>r.a);
+  $("#chips").innerHTML=chipData(all).map(([k,l,v])=>`<button type="button" class="chip" data-filter="${k}" aria-pressed="${filter===k}">${l} <b>${v}</b></button>`).join("");
+  const rows=filtered(all).sort((x,y)=>(y.a.at||0)-(x.a.at||0));
+  $("#resCards").innerHTML=rows.length?rows.slice(0,cardLimit).map(r=>scanCard(r.a,false)).join(""):
+    `<div class="icard empty"><b>${all.length?"ไม่มีรายการในกลุ่มนี้":"ยังไม่มีใบวางบิล"}</b>${all.length?"":"สแกนใบปะหน้าแล้วผลจะขึ้นที่นี่"}</div>`;
+  $("#moreCards").hidden=rows.length<=cardLimit;
+}
+function renderRes(){
+  const all=match();
+  $("#summary").innerHTML=chipData(all).map(([k,l,v,c])=>`<button type="button" class="stat ${c}" data-filter="${k}" aria-pressed="${filter===k}"><b>${v}</b><span>${l}</span></button>`).join("");
+  const f=filtered(all),per=+$("#perPage").value||50,pages=Math.max(1,Math.ceil(f.length/per));
+  page=Math.min(Math.max(0,page),pages-1);
+  const rows=f.slice(page*per,page*per+per);
+  $("#pageInfo").textContent=f.length?`${page*per+1}–${page*per+rows.length} จาก ${f.length}`:"0 รายการ";
+  $$("[data-page]").forEach(b=>{const d=b.dataset.page;b.disabled=(d==="first"||d==="prev")?page===0:page>=pages-1});
+  if(!rows.length){$("#resBody").innerHTML=`<tr><td colspan="16" class="empty">${all.length?"ไม่มีรายการในกลุ่มนี้":"<b>ยังไม่มีข้อมูลให้เทียบ</b>นำเข้าข้อมูล Dynamics และรอพนักงานสแกนใบวางบิล"}</td></tr>`;return}
+  const mark=ok=>ok===true?'<span class="mk ok">✓</span>':ok===false?'<span class="mk bad">✗</span>':'<span class="mk">–</span>';
+  $("#resBody").innerHTML=rows.map(r=>{const a=r.a||{},c=r.c||{},both=r.a&&r.c,bad=ok=>both&&ok===false?"cell-bad":"";
+    return `<tr class="${r.st}"><td class="c1"><span class="pill ${r.st}">${r.label}</span></td><td class="c2 mono">${esc(a.inv||c.inv)}</td>
+      <td class="${bad(r.vOk)}">${r.a?esc(a.vendor||"–"):"–"}</td><td class="mono">${r.a?esc(fmtDate(a.date)||"–"):"–"}</td>
+      <td class="mono r ${bad(r.eOk)}">${r.a?fmt(num(a.excl)):"–"}</td><td class="mono r ${bad(r.iOk)}">${r.a?fmt(num(a.incl)):"–"}</td>
+      <td class="${bad(r.vOk)}">${r.c?esc(c.vendor||"–"):"–"}</td><td class="mono">${r.c?esc(c.pinv||"–"):"–"}</td><td class="mono">${r.c?esc(c.po||"–"):"–"}</td>
+      <td class="mono r ${bad(r.eOk)}">${r.c?fmt(num(c.excl)):"–"}</td><td class="mono r ${bad(r.iOk)}">${r.c?fmt(num(c.incl)):"–"}</td>
+      <td class="ctr">${both?mark(r.vOk):"–"}</td><td class="ctr">${both?mark(r.eOk):"–"}</td><td class="ctr">${both?mark(r.iOk):"–"}</td>
+      <td class="mono r ${r.diff?"cell-bad":""}">${r.diff===null||r.diff===undefined?"–":fmt(r.diff)}</td><td>${esc(r.issues.join(", "))||"–"}</td></tr>`}).join("");
+}
+function renderDyn(){
+  const q=$("#dynSearch").value.trim().toUpperCase();
+  const list=q?dynRows.filter(r=>[r.vendor,r.pinv,r.po,r.inv].some(v=>String(v||"").toUpperCase().includes(q))):dynRows;
+  const per=100,pages=Math.max(1,Math.ceil(list.length/per));dynPage=Math.min(Math.max(0,dynPage),pages-1);
+  const rows=list.slice(dynPage*per,dynPage*per+per);
+  if(dynMeta){$("#lastImp").innerHTML=`<span>นำเข้าล่าสุด <b>${esc(fmtWhen(dynMeta.at))}</b></span><span>ไฟล์ <b>${esc(dynMeta.file||"–")}</b></span><span>โดย <b>${esc(nameOf(dynMeta.by))}</b></span><span>ทั้งหมด <b>${dynRows.length.toLocaleString()}</b> รายการ</span>`}
+  else $("#lastImp").innerHTML=`<span>ยังไม่มีข้อมูล Dynamics ในระบบ อัปโหลดไฟล์ Excel ที่ Export จาก Dynamics เพื่อเริ่ม</span>`;
+  $("#dynBody").innerHTML=rows.length?rows.map(r=>`<tr><td>${esc(r.vendor)}</td><td class="mono">${esc(r.pinv)}</td><td class="mono">${esc(r.po)}</td><td class="mono">${esc(r.inv)}</td><td class="mono r">${fmt(num(r.excl))}</td><td class="mono r">${fmt(num(r.incl))}</td></tr>`).join(""):
+    `<tr><td colspan="6" class="empty">${q?"ไม่พบรายการที่ค้นหา":"<b>ยังไม่มีข้อมูล</b>อัปโหลดหรือลากไฟล์ Excel/CSV มาวางที่นี่"}</td></tr>`;
+  $("#dynFoot").innerHTML=list.length>per?`<span class="mono">${dynPage*per+1}–${dynPage*per+rows.length} จาก ${list.length}</span><button type="button" class="icon-btn" data-dpage="-1" ${dynPage?"":"disabled"} aria-label="หน้าก่อน">‹</button><button type="button" class="icon-btn" data-dpage="1" ${dynPage<pages-1?"":"disabled"} aria-label="หน้าถัดไป">›</button>`:`<span>${list.length} รายการ</span>`;
+}
+
+/* ---------- navigation ---------- */
+const allowed=()=>isStaff()?["scan","match"]:["dynamics","scan","match","options"];
+function show(){
+  const h=location.hash.slice(1),ok=allowed();
+  view=ok.includes(h)?h:(isStaff()?"scan":"match");
+  ["dynamics","scan","match","options"].forEach(k=>{$("#view-"+k).hidden=k!==view;const a=document.querySelector(`[data-nav="${k}"]`);if(k===view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  $(".main").scrollTop=0;render();
+}
+window.addEventListener("hashchange",show);
+function setStaff(on){document.body.classList.toggle("staff",on);$("#previewExit").hidden=!(on&&isAdmin);
+  $("#roleChip").textContent=on?"พนักงาน":"Admin";$("#roleChip").classList.toggle("staff",on);show()}
+
+/* ---------- writes (in memory) ---------- */
+function saveScan(id,patch){const r=scans.find(x=>x.id===id);if(!r)return;Object.assign(r,patch);_m=null;render()}
+function createScan(r){scans.push(r);_m=null;return true}
+function deleteScan(id){scans=scans.filter(r=>r.id!==id);_m=null;render()}
+document.addEventListener("change",e=>{
+  const t=e.target;if(!t.dataset||!t.dataset.id||!t.dataset.k)return;
+  const r=scans.find(x=>x.id===t.dataset.id);if(!r)return;
+  let v=t.value.trim();if(t.classList.contains("num")){const n=num(v);v=n===null?"":String(n);t.value=n===null?"":fmt(n)}
+  if(t.dataset.k==="inv"){v=v.toUpperCase();t.value=v}
+  t.classList.remove("flag");
+  saveScan(r.id,{[t.dataset.k]:v,flags:(r.flags||[]).filter(f=>f!==t.dataset.k)});
+});
+const armed={};
+function confirmBtn(btn,fn){const k=btn.id;if(!armed[k]){armed[k]=btn.textContent;btn.textContent="กดอีกครั้งเพื่อยืนยัน";setTimeout(()=>{if(armed[k]){btn.textContent=armed[k];armed[k]=null}},3500);return}btn.textContent=armed[k];armed[k]=null;fn()}
+function confirmDel(btn){if(btn.dataset.armed){deleteScan(btn.dataset.del);return}btn.dataset.armed="1";const o=btn.textContent;btn.textContent="ยืนยันลบ";btn.style.color="var(--bad)";setTimeout(()=>{delete btn.dataset.armed;btn.textContent=o;btn.style.color=""},3500)}
+document.addEventListener("click",e=>{
+  const d=e.target.closest("[data-del]");if(d){confirmDel(d);return}
+  const v=e.target.closest("[data-view]");if(v){const r=scans.find(x=>x.id===v.dataset.view);if(r){$("#viewerImg").src=r.full||imgSrc(r);$("#viewer").hidden=false}return}
+  const f=e.target.closest("[data-filter]");if(f){filter=f.dataset.filter===filter&&f.dataset.filter!=="all"?"all":f.dataset.filter;page=0;cardLimit=30;render();return}
+  const p=e.target.closest("[data-page]");if(p){const k=p.dataset.page;page=k==="first"?0:k==="prev"?page-1:k==="next"?page+1:1e9;render();return}
+  const dp=e.target.closest("[data-dpage]");if(dp){dynPage+=+dp.dataset.dpage;render();return}
+});
+$("#closeViewer").onclick=()=>$("#viewer").hidden=true;
+$("#viewer").onclick=e=>{if(e.target.id==="viewer")$("#viewer").hidden=true};
+$("#moreCards").onclick=()=>{cardLimit+=30;render()};
+$("#perPage").onchange=()=>{page=0;render()};
+$("#dynSearch").oninput=()=>{dynPage=0;render()};
+$("#previewStaff").onchange=e=>setStaff(e.target.checked);
+$("#previewExit").onclick=()=>{$("#previewStaff").checked=false;location.hash="#options";setStaff(false)};
+const blankScan=()=>({id:uid(),vendor:"",inv:"",date:"",excl:"",incl:"",flags:[],by:meId,at:Date.now(),thumb:""});
+function addManual(){const r=blankScan();createScan(r);render();setTimeout(()=>document.getElementById(`f-${r.id}-vendor`)?.focus(),60)}
+$("#addAcc").onclick=addManual;$("#addAccS").onclick=addManual;
+$("#tol").onchange=e=>{cfg.tol=Math.max(0,num(e.target.value)??0.01);_m=null;render()};
+$("#looseVendor").onchange=e=>{cfg.loose=e.target.checked;_m=null;render()};
+function bulkDelete(ids){const set=new Set(ids);scans=scans.filter(r=>!set.has(r.id));_m=null;render()}
+$("#clearOk").onclick=e=>confirmBtn(e.currentTarget,()=>{const ids=match().filter(r=>r.st==="ok"&&r.a).map(r=>r.a.id);bulkDelete(ids);toast(`ล้าง ${ids.length} รายการที่ตรงแล้ว`)});
+$("#clearScans").onclick=e=>confirmBtn(e.currentTarget,()=>{const ids=scans.map(r=>r.id);bulkDelete(ids);toast(`ล้างใบวางบิล ${ids.length} รายการ`)});
+$("#clearDyn").onclick=e=>confirmBtn(e.currentTarget,()=>{dynRows=[];dynMeta=null;_m=null;render();toast("ล้างข้อมูล Dynamics แล้ว")});
+$("#resetDemo").onclick=()=>{loadDemo();_m=null;render();toast("คืนข้อมูลตัวอย่างแล้ว")};
+
+/* ---------- Dynamics import (admin) ---------- */
+const FIELDS=[["vendor","Vendor Name",/vendor.*name|ชื่อ.*(ผู้ขาย|vendor)|^vendor$|buy.?from.*name|pay.?to.*name|ผู้ขาย/i],
+  ["pinv","PINV No.",/pinv|posted.*no|^no\.?$|document.*no|เลขที่เอกสาร/i],["po","PO No.",/\bpo\b|order.*no|ใบสั่งซื้อ/i],
+  ["inv","Invoice No.",/vendor.*inv|external.*doc|invoice.*no|เลข.*invoice|ใบแจ้งหนี้|ใบกำกับ/i],
+  ["excl","ไม่รวม VAT",/excl|before.*vat|^amount$|ก่อน.*vat|ไม่รวม/i],["incl","รวม VAT",/incl|including|รวม.*vat|ยอดรวม|total/i]];
+let pending=null;
+function showMap(headers,rows,label){
+  const used=new Set(),m={};for(const[k,,re]of FIELDS){const i=headers.findIndex((h,ix)=>!used.has(ix)&&re.test(String(h)));m[k]=i;if(i>=0)used.add(i)}
+  pending={rows,label};$("#mapFile").textContent=label;$("#mapBox").hidden=false;
+  $("#mapGrid").innerHTML=FIELDS.map(([k,l])=>`<label>${l}<select id="map-${k}" data-map="${k}"><option value="-1">— ไม่มี —</option>${headers.map((h,i)=>`<option value="${i}" ${m[k]===i?"selected":""}>${esc(h||"คอลัมน์ "+(i+1))}</option>`).join("")}</select></label>`).join("");
+  $("#mapCount").textContent=`${rows.length.toLocaleString()} แถว`;$("#mapBox").scrollIntoView({block:"nearest"});
+}
+function parseTable(aoa,label){aoa=aoa.filter(r=>r.some(v=>String(v??"").trim()!==""));if(aoa.length<2){toast("ไม่พบข้อมูลในไฟล์");return}
+  let h=aoa.findIndex(r=>r.filter(v=>String(v??"").trim()).length>=3);if(h<0)h=0;showMap(aoa[h].map(v=>String(v??"").trim()),aoa.slice(h+1),label)}
+async function readSheet(f){if(typeof XLSX==="undefined"){toast("โหลดตัวอ่าน Excel ไม่สำเร็จ ลองวางข้อมูลแทน");return}
+  try{const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});parseTable(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:""}),f.name)}catch(err){toast("อ่านไฟล์นี้ไม่ได้ ลองบันทึกเป็น .xlsx หรือ .csv")}}
+$("#fileChk").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)readSheet(f)};
+$("#usePaste").onclick=()=>{const t=$("#pasteChk").value.trim();if(!t){toast("ยังไม่ได้วางข้อมูล");return}parseTable(t.split(/\r?\n/).map(l=>l.split("\t")),"ข้อมูลที่วาง");$("#pasteChk").value=""};
+$("#cancelMap").onclick=()=>{pending=null;$("#mapBox").hidden=true};
+$("#applyMap").onclick=()=>{
+  if(!pending)return;const m={};$$("[data-map]").forEach(s=>m[s.dataset.map]=+s.value);
+  if(m.inv<0){toast("ต้องเลือกคอลัมน์ Invoice No.");return}
+  const g=(r,k)=>m[k]>=0?String(r[m[k]]??"").trim():"";
+  const rows=pending.rows.map(r=>({vendor:g(r,"vendor"),pinv:g(r,"pinv"),po:g(r,"po"),inv:g(r,"inv"),excl:num(g(r,"excl"))??"",incl:num(g(r,"incl"))??""})).filter(r=>r.inv);
+  const mode=$("#modeAppend").checked?"append":"replace",label=pending.label;
+  dynRows=mode==="append"?dynRows.concat(rows):rows;dynMeta={file:label,at:Date.now(),by:meId};
+  pending=null;$("#mapBox").hidden=true;toast(`นำเข้า ${rows.length.toLocaleString()} รายการจาก ${label}`);_m=null;render();
+};
+function dropOn(el,fn){["dragover","dragenter"].forEach(ev=>el.addEventListener(ev,e=>{e.preventDefault();el.classList.add("over")}));
+  ["dragleave","drop"].forEach(ev=>el.addEventListener(ev,()=>el.classList.remove("over")));el.addEventListener("drop",e=>{e.preventDefault();fn(e.dataTransfer.files)})}
+dropOn($("#dropChk"),fs=>{if(fs[0])readSheet(fs[0])});
+
+/* ---------- export (admin) ---------- */
+function resultAoA(){return[["ผลการ Match","รายการที่ไม่ตรง","Invoice No.","Vendor (ใบวางบิล)","Vendor (Dynamics)","ไม่รวม VAT (ใบวางบิล)","ไม่รวม VAT (Dynamics)","รวม VAT (ใบวางบิล)","รวม VAT (Dynamics)","ส่วนต่าง รวม VAT","PINV No.","PO No.","วันที่ใน Invoice"],
+  ...match().map(r=>{const a=r.a||{},c=r.c||{};return[r.label,r.issues.join(", "),a.inv||c.inv,a.vendor||"",c.vendor||"",num(a.excl),num(c.excl),num(a.incl),num(c.incl),r.diff??null,c.pinv||"",c.po||"",fmtDate(a.date)]})]}
+$("#btnExport").onclick=()=>{
+  if(typeof XLSX==="undefined"){toast("โหลดตัวสร้าง Excel ไม่สำเร็จ ใช้ปุ่มคัดลอกแทน");return}
+  const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(resultAoA());ws["!cols"]=[26,22,16,26,26,14,14,14,14,14,16,16,14].map(w=>({wch:w}));
+  XLSX.utils.book_append_sheet(wb,ws,"ผลการ Match");
+  wb.Props={Title:"Billing Note Match (demo)",Author:"MEILIN"};
+  const d=new Date(),name=`BillingNote_Match_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}.xlsx`;
+  try{XLSX.writeFile(wb,name);toast("ดาวน์โหลดไฟล์แล้ว")}catch(e){toast("ดาวน์โหลดไม่สำเร็จ ใช้ปุ่มคัดลอกแทน")}
+};
+$("#btnCopy").onclick=async()=>{const tsv=resultAoA().map(r=>r.map(v=>v??"").join("\t")).join("\n");
+  try{await navigator.clipboard.writeText(tsv);toast("คัดลอกแล้ว วางใน Excel ได้เลย")}catch(e){toast("คัดลอกไม่ได้ในหน้านี้ ใช้ปุ่มดาวน์โหลดแทน")}};
+
+/* ---------- scanning (demo: keeps the photo, no automatic reading) ---------- */
+const toUrl=(c,q)=>c.toDataURL("image/jpeg",q);
+async function prep(file){
+  let src;try{src=await createImageBitmap(file)}catch(e){src=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file)})}
+  const W=src.width,H=src.height,draw=max=>{const s=Math.min(1,max/Math.max(W,H)),c=document.createElement("canvas");c.width=Math.round(W*s);c.height=Math.round(H*s);c.getContext("2d").drawImage(src,0,0,c.width,c.height);return c};
+  return{full:toUrl(draw(1600),.85),thumb:toUrl(draw(160),.7)};
+}
+async function scanFiles(files){
+  const list=[...files].filter(f=>/^image\//.test(f.type)||/\.(heic|heif|jpe?g|png|webp)$/i.test(f.name));if(!list.length)return;
+  if(view!=="scan")location.hash="#scan";
+  for(const f of list){
+    const job=document.createElement("div");job.className="job";job.innerHTML=`<span class="nm">${esc(f.name||"รูปถ่าย")}</span><span class="st spin">กำลังเตรียมรูป…</span>`;$("#jobs").prepend(job);
+    const st=job.querySelector(".st"),done=(t,cls)=>{st.classList.remove("spin");st.textContent=t;job.classList.add(cls)};
+    let p;try{p=await prep(f)}catch(e){done("เปิดรูปนี้ไม่ได้","err");continue}
+    job.insertAdjacentHTML("afterbegin",`<img src="${p.thumb}" alt="">`);
+    createScan({...blankScan(),thumb:p.thumb,full:p.full,flags:["vendor","inv","date","excl","incl"]});render();
+    done("บันทึกรูปแล้ว พิมพ์ข้อมูลเอง","done");$("#scanOff").hidden=false;
+  }
+}
+["#fileCam","#fileLib","#fileScanA"].forEach(s=>$(s).onchange=e=>{const fs=[...e.target.files];e.target.value="";scanFiles(fs)});
+dropOn($("#dropScan"),fs=>scanFiles(fs));
+
+/* ---------- boot ---------- */
+loadDemo();
+setStaff(false);
+</script>
+</body>
+</html>
