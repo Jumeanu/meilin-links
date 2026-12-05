@@ -8,7 +8,7 @@
 <meta name="robots" content="noai, noimageai">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Silkscreen&family=Mitr:wght@300;400;600&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@900&text=美琳作品集焙浴帳一二三" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@900&text=美琳作品集焙浴帳隊一二三四" rel="stylesheet">
 <style>
 /* Same lounge as the links page: warm near-black, neon trims, Bungee labels + Mitr.
    LAYOUT: header, then one large card per work (screenshot, story, highlights, stack, links). */
@@ -30,7 +30,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #e8b04a;outline-offset:2p
 .hd p{margin:10px auto 0;max-width:46ch;color:var(--soft)}
 @keyframes fl{0%,90%,94%,100%{opacity:1}92%{opacity:.45}}
 .work{margin-top:40px;border-radius:8px;background:var(--bg);border:1.5px solid var(--ln);box-shadow:0 0 0 1px rgba(0,0,0,.4),0 0 28px -10px var(--ln);overflow:hidden}
-.c{--ln:#e0915e;--fg:#ffe6cf;--tint:#2b1a10}.b{--ln:#8fb4ff;--fg:#e2ebff;--tint:#121b30}.t{--ln:#5fd3c4;--fg:#d6f4ef;--tint:#0e2629}
+.c{--ln:#e0915e;--fg:#ffe6cf;--tint:#2b1a10}.b{--ln:#8fb4ff;--fg:#e2ebff;--tint:#121b30}.q{--ln:#f2c14e;--fg:#fff3d1;--tint:#2a2210}.t{--ln:#5fd3c4;--fg:#d6f4ef;--tint:#0e2629}
 .shots{display:grid;gap:2px;background:var(--ln)}
 .shots img{display:block;width:100%;height:auto;aspect-ratio:1200/750;object-fit:cover;background:#000}
 .shots.three{grid-template-columns:1fr 1fr}.shots.three img:first-child{grid-column:1/-1}
@@ -126,6 +126,26 @@ button:focus-visible,a:focus-visible{outline:2px solid #e8b04a;outline-offset:2p
     </div>
   </article>
 
+  <article class="work q" aria-labelledby="w4">
+    <div class="shots three">
+      <img src="img/queue-near.jpg" width="1200" height="750" alt="" loading="lazy" data-i18n-alt="a8">
+      <img src="img/queue-called.jpg" width="1200" height="750" alt="" loading="lazy" data-i18n-alt="a9">
+      <img src="img/queue-report.jpg" width="1200" height="750" alt="" loading="lazy" data-i18n-alt="a10">
+    </div>
+    <div class="body">
+      <div class="no">04 · 2026</div>
+      <h2 id="w4"><i lang="zh-Hant">隊</i>SHOP QUEUE</h2>
+      <p class="kind" data-i18n="k4">ระบบต่อคิวหน้าร้านแบบเรียลไทม์ · ต้นแบบ</p>
+      <p class="desc" data-i18n="d4"></p>
+      <ul class="hl" data-i18n-list="h4"></ul>
+      <div class="stack"><span>Node.js</span><span>Redis</span><span>Server-Sent Events</span><span>Web Push</span><span>Docker</span></div>
+      <div class="acts">
+        <a class="act main" href="../queue-demo/" target="_blank" rel="noopener"><span data-i18n="open">เปิดเดโม</span> <span aria-hidden="true">→</span></a>
+      </div>
+      <p class="note" data-i18n="n4"></p>
+    </div>
+  </article>
+
   <p class="foot">© 2026 MEILIN · <span data-i18n="foot">ห้ามคัดลอกหรือนำไปใช้โดยไม่ได้รับอนุญาต</span></p>
 </div>
 
@@ -169,6 +189,19 @@ const I18N = {
     a5: 'Billing Note Check: ตารางผลการเทียบใบวางบิลกับ Dynamics',
     a6: 'Billing Note Check: หน้านำเข้าข้อมูลจาก Dynamics',
     a7: 'Billing Note Check: หน้าจอพนักงานบนมือถือ',
+    k4: 'ระบบต่อคิวหน้าร้านแบบเรียลไทม์ · ต้นแบบ',
+    d4: 'สำหรับร้านที่คนมารอเยอะ เช่น วันเปิดสาขาหรือวันจัดโปร ลูกค้าสแกน QR กรอกแค่ชื่อกับเบอร์ ก็ได้บัตรคิวบนมือถือ แล้วไปเดินที่อื่นได้ ร้านปล่อยคนเข้าเป็นรอบ ๆ และบัตรคิวของทุกคนอัปเดตทันทีโดยไม่ต้องรีเฟรช',
+    h4: [
+      'บัตรคิวบอกคิวก่อนหน้า และเวลารอโดยประมาณที่คำนวณจากความเร็วการปล่อยรอบจริง',
+      'ใกล้ถึงคิวบัตรเปลี่ยนเป็นสีเหลือง ถึงคิวเปลี่ยนเป็นสีเขียว พร้อมเสียง สั่น และแจ้งเตือน',
+      'เบอร์เดียวถือคิวได้ 1 ใบ เปลี่ยนเครื่องก็กรอกเบอร์เดิมเพื่อดึงคิวคืนได้',
+      'แอดมินปล่อยรอบละกี่คนก็ได้ เห็นก่อนกดว่าจะเรียกคิวไหนถึงไหน ค้นหา ลบคิว และซ่อนเบอร์โทรไว้เป็นค่าเริ่มต้น',
+      'รีพอร์ตรายวัน กราฟรายชั่วโมง และดาวน์โหลด CSV โดยไม่เก็บเบอร์โทรในรีพอร์ต',
+    ],
+    n4: 'เดโมจำลองทั้งสองฝั่งไว้ในหน้าเดียว: รับคิวทางซ้าย แล้วกด “ปล่อยเข้าร้าน” ทางขวาเพื่อดูบัตรคิวเปลี่ยนสี · ร้านและรายชื่อลูกค้าเป็นข้อมูลสมมติ',
+    a8: 'Shop Queue: บัตรคิวตอนใกล้ถึงคิว คู่กับหน้าแอดมินที่ปล่อยรอบ',
+    a9: 'Shop Queue: บัตรคิวตอนถึงคิวแล้ว',
+    a10: 'Shop Queue: รีพอร์ตรายวันและกราฟรายชั่วโมง',
     foot: 'ห้ามคัดลอกหรือนำไปใช้โดยไม่ได้รับอนุญาต',
   },
   en: {
@@ -209,6 +242,19 @@ const I18N = {
     a5: 'Billing Note Check: results table matching billing notes to Dynamics',
     a6: 'Billing Note Check: Dynamics data import',
     a7: 'Billing Note Check: staff screen on a phone',
+    k4: 'Real-time walk-in queue system · prototype',
+    d4: 'For shops with big crowds, like a branch opening or a sale day. Customers scan a QR code, type only a name and phone number, and get a ticket on their phone, then they are free to wander. The shop lets people in by rounds, and every ticket updates instantly without refreshing.',
+    h4: [
+      'The ticket shows how many are ahead and an estimated wait, based on how fast rounds are actually released',
+      'The ticket turns yellow when it is nearly your turn and green when it is, with sound, vibration and a notification',
+      'One waiting ticket per phone number; on a new device, enter the same number to get your ticket back',
+      'The admin releases any number per round and sees which tickets will be called first; search, remove tickets, phone numbers hidden by default',
+      'Daily report with an hourly chart and CSV download, with no phone numbers stored in it',
+    ],
+    n4: 'The demo runs both sides on one page: take a ticket on the left, then press the release button on the right to watch it change colour. The shop and customer names are made up.',
+    a8: 'Shop Queue: a ticket that is nearly called, next to the admin release panel',
+    a9: 'Shop Queue: a ticket that has been called',
+    a10: 'Shop Queue: daily report with an hourly chart',
     foot: 'Not to be copied or reused without permission',
   },
 };
